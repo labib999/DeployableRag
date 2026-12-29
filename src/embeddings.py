@@ -11,7 +11,7 @@ def generate_embeddings(texts):
     return embedding.tolist()
 
 def store_chunks(chunks):
-    texts = [chunks["text"] for chunk in chunks]
+    texts = [chunk["text"] for chunk in chunks]
     metadatas = [chunk["metadata"] for chunk in chunks]
     ids = [f"chunk_{i}" for i in range(len(chunks))]
     embeddings = generate_embeddings(texts)
