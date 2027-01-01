@@ -1,0 +1,258 @@
+[
+  {
+    "question": "What problem does the Transformer architecture aim to address compared with recurrent and convolutional sequence models?",
+    "reference_answer": "The Transformer replaces recurrence and convolution with attention-based sequence modeling, enabling more parallelizable training while capturing dependencies between tokens.",
+    "source_document": "attention-is-all-you-need.pdf",
+    "keywords": [
+      "Transformer",
+      "recurrent",
+      "convolution",
+      "parallelization"
+    ],
+    "type": "conceptual",
+    "answerable": true
+  },
+  {
+    "question": "What are the two main components of the Transformer encoder-decoder architecture?",
+    "reference_answer": "The architecture consists of an encoder stack and a decoder stack.",
+    "source_document": "attention-is-all-you-need.pdf",
+    "keywords": [
+      "encoder",
+      "decoder",
+      "architecture"
+    ],
+    "type": "factual",
+    "answerable": true
+  },
+  {
+    "question": "What is the role of self-attention in the Transformer encoder?",
+    "reference_answer": "Self-attention allows each position in the encoder to attend to all positions in the input sequence when constructing its representation.",
+    "source_document": "attention-is-all-you-need.pdf",
+    "keywords": [
+      "self-attention",
+      "encoder",
+      "input sequence"
+    ],
+    "type": "conceptual",
+    "answerable": true
+  },
+  {
+    "question": "Why does the Transformer use multi-head attention instead of a single attention operation?",
+    "reference_answer": "Multi-head attention lets the model jointly attend to information from different representation subspaces at different positions.",
+    "source_document": "attention-is-all-you-need.pdf",
+    "keywords": [
+      "multi-head attention",
+      "representation subspaces",
+      "positions"
+    ],
+    "type": "conceptual",
+    "answerable": true
+  },
+  {
+    "question": "What is the scaled dot-product attention formula, and what is the purpose of scaling by the square root of the key dimension?",
+    "reference_answer": "Attention(Q,K,V) = softmax(QKᵀ / √d_k)V. The scaling prevents dot products from becoming excessively large, which can push softmax into regions with very small gradients.",
+    "source_document": "attention-is-all-you-need.pdf",
+    "keywords": [
+      "scaled dot-product attention",
+      "softmax",
+      "d_k",
+      "gradients"
+    ],
+    "type": "technical",
+    "answerable": true
+  },
+  {
+    "question": "How does the decoder prevent a position from attending to future output positions during training?",
+    "reference_answer": "The decoder uses masking in its self-attention mechanism so that each position can attend only to earlier positions and itself.",
+    "source_document": "attention-is-all-you-need.pdf",
+    "keywords": [
+      "decoder",
+      "masking",
+      "future positions",
+      "self-attention"
+    ],
+    "type": "factual",
+    "answerable": true
+  },
+  {
+    "question": "Why are positional encodings added to token embeddings in the Transformer?",
+    "reference_answer": "Because the model has no recurrence or convolution to encode token order, positional encodings provide information about the positions of tokens in the sequence.",
+    "source_document": "attention-is-all-you-need.pdf",
+    "keywords": [
+      "positional encoding",
+      "token order",
+      "embeddings"
+    ],
+    "type": "conceptual",
+    "answerable": true
+  },
+  {
+    "question": "Which positional encoding functions are used in the paper?",
+    "reference_answer": "The paper uses sine and cosine functions of different frequencies to construct positional encodings.",
+    "source_document": "attention-is-all-you-need.pdf",
+    "keywords": [
+      "sine",
+      "cosine",
+      "positional encoding",
+      "frequencies"
+    ],
+    "type": "factual",
+    "answerable": true
+  },
+  {
+    "question": "What regularization method is applied during training, and where is it used?",
+    "reference_answer": "The paper uses dropout in the sub-layer outputs before residual addition and normalization, and on the sums of embeddings and positional encodings. It also uses label smoothing during training.",
+    "source_document": "attention-is-all-you-need.pdf",
+    "keywords": [
+      "dropout",
+      "label smoothing",
+      "regularization"
+    ],
+    "type": "factual",
+    "answerable": true
+  },
+  {
+    "question": "What BLEU scores did the Transformer (big) model achieve on the WMT 2014 English-to-German and English-to-French translation tasks?",
+    "reference_answer": "The Transformer (big) model achieved 28.4 BLEU on English-to-German and 41.8 BLEU on English-to-French.",
+    "source_document": "attention-is-all-you-need.pdf",
+    "keywords": [
+      "Transformer big",
+      "BLEU",
+      "WMT 2014",
+      "English-German",
+      "English-French"
+    ],
+    "type": "numerical",
+    "answerable": true
+  },
+  {
+    "question": "What is the central idea of retrieval-augmented generation (RAG) in the paper?",
+    "reference_answer": "RAG combines a parametric memory held by a pre-trained generator with a non-parametric memory accessed through a dense vector index of documents.",
+    "source_document": "rag-original-paper.pdf",
+    "keywords": [
+      "RAG",
+      "parametric memory",
+      "non-parametric memory",
+      "dense vector index"
+    ],
+    "type": "conceptual",
+    "answerable": true
+  },
+  {
+    "question": "Which two components are combined in the RAG architecture?",
+    "reference_answer": "RAG combines a pre-trained sequence-to-sequence generator (the parametric memory) with a pre-trained neural retriever and a dense document index (the non-parametric memory).",
+    "source_document": "rag-original-paper.pdf",
+    "keywords": [
+      "sequence-to-sequence generator",
+      "neural retriever",
+      "document index"
+    ],
+    "type": "factual",
+    "answerable": true
+  },
+  {
+    "question": "What retriever and generator models are used in the original RAG experiments?",
+    "reference_answer": "The paper uses DPR as the retriever and BART-large as the generator.",
+    "source_document": "rag-original-paper.pdf",
+    "keywords": [
+      "DPR",
+      "BART-large",
+      "retriever",
+      "generator"
+    ],
+    "type": "factual",
+    "answerable": true
+  },
+  {
+    "question": "How many documents are contained in the Wikipedia index used in the experiments, and what is the source snapshot?",
+    "reference_answer": "The index contains 21 million documents, corresponding to the December 2018 Wikipedia dump.",
+    "source_document": "rag-original-paper.pdf",
+    "keywords": [
+      "21 million",
+      "Wikipedia",
+      "December 2018",
+      "index"
+    ],
+    "type": "numerical",
+    "answerable": true
+  },
+  {
+    "question": "What is the difference between RAG-Sequence and RAG-Token?",
+    "reference_answer": "RAG-Sequence uses one retrieved document to explain the complete generated sequence, marginalizing over retrieved documents at the sequence level. RAG-Token can use a different latent retrieved document for each output token, marginalizing at the token level.",
+    "source_document": "rag-original-paper.pdf",
+    "keywords": [
+      "RAG-Sequence",
+      "RAG-Token",
+      "marginalization",
+      "document"
+    ],
+    "type": "comparative",
+    "answerable": true
+  },
+  {
+    "question": "How does the RAG model calculate the probability of an output sequence in the RAG-Sequence formulation?",
+    "reference_answer": "It retrieves the top K documents, computes the generator probability of the output conditioned on each document, weights each by its retrieval probability, and sums over the retrieved documents.",
+    "source_document": "rag-original-paper.pdf",
+    "keywords": [
+      "RAG-Sequence",
+      "top K",
+      "retrieval probability",
+      "marginalization"
+    ],
+    "type": "technical",
+    "answerable": true
+  },
+  {
+    "question": "Which knowledge-intensive NLP tasks are evaluated in the original RAG paper?",
+    "reference_answer": "The paper evaluates open-domain question answering, abstractive question answering, and knowledge-intensive generation tasks including Jeopardy question generation and fact verification.",
+    "source_document": "rag-original-paper.pdf",
+    "keywords": [
+      "open-domain question answering",
+      "Jeopardy",
+      "fact verification",
+      "generation"
+    ],
+    "type": "factual",
+    "answerable": true
+  },
+  {
+    "question": "Which datasets are used for the paper's open-domain question-answering evaluation?",
+    "reference_answer": "The paper evaluates open-domain question answering on Natural Questions, TriviaQA, WebQuestions, and CuratedTrec.",
+    "source_document": "rag-original-paper.pdf",
+    "keywords": [
+      "Natural Questions",
+      "TriviaQA",
+      "WebQuestions",
+      "CuratedTrec",
+      "open-domain QA"
+    ],
+    "type": "factual",
+    "answerable": true
+  },
+  {
+    "question": "What is one key advantage of RAG over a purely parametric seq2seq model reported by the authors?",
+    "reference_answer": "RAG produces more specific, diverse, and factual language than a strong parametric-only seq2seq baseline on knowledge-intensive generation tasks.",
+    "source_document": "rag-original-paper.pdf",
+    "keywords": [
+      "factual",
+      "diverse",
+      "specific",
+      "parametric-only baseline"
+    ],
+    "type": "conceptual",
+    "answerable": true
+  },
+  {
+    "question": "Can the original RAG model update its non-parametric knowledge without retraining the generator?",
+    "reference_answer": "Yes. The non-parametric memory is a replaceable document index, so it can be updated to provide new knowledge without retraining the generator's parameters.",
+    "source_document": "rag-original-paper.pdf",
+    "keywords": [
+      "non-parametric memory",
+      "document index",
+      "update",
+      "retraining"
+    ],
+    "type": "conceptual",
+    "answerable": true
+  }
+]

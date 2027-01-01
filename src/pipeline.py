@@ -39,4 +39,39 @@ class BasicRAGPipeline:
             messages=[{"role": "user", "content": prompt}],
             temperature = 0.1
         )
-        return response.choices[0].message.content
+        return {
+            "answer": response.choices[0].message.content,
+            "retrieved_chunks": chunks 
+        }
+
+from src.hybrid_retriever import HybridRetriever
+
+class HybridRAGPipeline:
+    def __init__(self, chunks, chroma_collection, embedding_function, llm_client):
+        self.retriever = HybridRetriever(chunks, chroma_collection, embedding_function)
+        self.llm_client = llm_client
+
+    def query(self, question):
+        retreived = self.retriever.retriever(question, k=5)
+
+        context = "\n\n".join([chunk["text"] for chunk in retreived])
+
+        prompt = f"""Answer the following quesiton based ONLY on the provied context.
+        if the context does not contain enough information, say so.
+        
+        Context:
+        {context}
+        
+        Quesiton: {question}
+        
+        Answer:"""
+
+        response = self.llm_client.chat.completions.create(
+            model="openai/gpt-oss-120b",
+            messages=[{"role": "user", "content": prompt}]
+        )
+
+        return {
+            "answer": response.choices[0].message.content,
+            "retrieved_chunks": retreived
+        }
