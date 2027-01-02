@@ -1,7 +1,8 @@
 [
   {
     "question": "What problem does the Transformer architecture aim to address compared with recurrent and convolutional sequence models?",
-    "answer": "The Transformer is introduced to get rid of the **recurrence‑ and convolution‑based processing** that dominates traditional encoder‑decoder models.  \nBy replacing recurrent (and convolutional) layers with pure self‑attention, the architecture:\n\n* **Eliminates sequence‑aligned recurrence**, which forces step‑by‑step computation.  \n* **Enables far greater parallelism**, allowing the whole sequence to be processed simultaneously.  \n* **Speeds up training** (the model can be trained much faster than RNN or CNN‑based systems) while still capturing global dependencies between input and output.\n\nThus, the Transformer aims to solve the inefficiency and limited parallelism of recurrent and convolutional sequence models.",
+    "reference_answer": "The Transformer replaces recurrence and convolution with attention-based sequence modeling, enabling more parallelizable training while capturing dependencies between tokens.",
+    "answer": "The Transformer is introduced to **replace the recurrence‑ and convolution‑based encoder‑decoder designs that dominate sequence‑to‑sequence models**.  \nThose recurrent and convolutional architectures:\n\n* Require **sequence‑aligned processing**, which limits the amount of parallel computation that can be done.  \n* Make it harder to capture **global dependencies** across the whole input and output sequences.  \n\nBy discarding recurrence and convolution and using only attention (self‑attention and multi‑head attention), the Transformer **provides a fully parallelizable architecture that can model long‑range dependencies more efficiently**, leading to faster training and higher translation quality.",
     "retrieved_chunks": [
       "e input or output sequences [2, 19]. In all but a few cases [27], however, such attention mechanisms\nare used in conjunction with a recurrent network.\nIn this work we propose the Transformer, a model ",
       " Toronto\naidan@cs.toronto.edu\nŁukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com\nIllia Polosukhin∗‡\nillia.polosukhin@gmail.com\nAbstract\nThe dominant sequence transduction models are based on complex ",
@@ -12,7 +13,8 @@
   },
   {
     "question": "What are the two main components of the Transformer encoder-decoder architecture?",
-    "answer": "The Transformer architecture is built from two primary parts:\n\n1. **Encoder stack** – a series of identical layers that each contain a multi‑head self‑attention sub‑layer followed by a position‑wise fully‑connected feed‑forward sub‑layer (with residual connections and layer normalization).\n\n2. **Decoder stack** – a series of identical layers that contain the same two sub‑layers as the encoder plus an additional multi‑head “encoder‑decoder” attention sub‑layer that attends to the encoder’s output (also with residual connections and layer normalization).",
+    "reference_answer": "The architecture consists of an encoder stack and a decoder stack.",
+    "answer": "The Transformer architecture is built from two primary parts:\n\n1. **The Encoder stack** – a series of identical layers that each contain a multi‑head self‑attention sub‑layer followed by a position‑wise fully‑connected feed‑forward sub‑layer (with residual connections and layer normalization).\n\n2. **The Decoder stack** – a series of identical layers that contain the same two sub‑layers as the encoder plus an additional multi‑head “encoder‑decoder” attention sub‑layer that attends to the encoder’s output (also with residual connections and layer normalization).",
     "retrieved_chunks": [
       "Figure 1: The Transformer - model architecture.\nThe Transformer follows this overall architecture using stacked self-attention and point-wise, fully\nconnected layers for both the encoder and decoder, ",
       "Decoder:\nThe decoder is also composed of a stack of N = 6 identical layers. In addition to the two\nsub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head\nat",
@@ -23,7 +25,8 @@
   },
   {
     "question": "What is the role of self-attention in the Transformer encoder?",
-    "answer": "The encoder’s first sub‑layer in each of its six identical blocks is a **multi‑head self‑attention mechanism**.  \nIn this layer the queries, keys and values all come from the same source – the output of the previous encoder layer (or the input embeddings for the first block). By computing attention scores between every pair of positions, each token can **attend to, and incorporate information from, all other tokens in the sequence**. This lets the encoder capture long‑range dependencies and contextual relationships without the distance‑related limitations of recurrent or convolutional models. Thus, self‑attention is the core operation that provides the encoder with a rich, globally‑aware representation of the input sequence.",
+    "reference_answer": "Self-attention allows each position in the encoder to attend to all positions in the input sequence when constructing its representation.",
+    "answer": "The self‑attention mechanism is the core component of each encoder layer.  \nIn the encoder, all of the queries, keys and values are taken from the same source – the output of the previous encoder layer (or the input embeddings for the first layer). This lets every position in the sequence **attend to every other position** in the same sequence, so that each token’s representation can be enriched with information from all other tokens, regardless of their distance.  \n\nThus, self‑attention in the Transformer encoder:\n\n* captures long‑range dependencies and contextual relationships between tokens,  \n* replaces the sequential or locally‑connected operations of recurrent or convolutional layers, and  \n* enables the encoder to build a contextualized representation of each input token that incorporates information from the entire input sequence.",
     "retrieved_chunks": [
       "Figure 1: The Transformer - model architecture.\nThe Transformer follows this overall architecture using stacked self-attention and point-wise, fully\nconnected layers for both the encoder and decoder, ",
       "put or output positions grows\nin the distance between positions, linearly for ConvS2S and logarithmically for ByteNet. This makes\nit more difficult to learn dependencies between distant positions [12]",
@@ -34,7 +37,8 @@
   },
   {
     "question": "Why does the Transformer use multi-head attention instead of a single attention operation?",
-    "answer": "The Transformer replaces a single‑head attention with **multi‑head attention** because a single head would have to average all of the attention‑weighted information into one representation. That averaging reduces the effective resolution of the model and prevents it from capturing different kinds of relationships simultaneously.  \n\nBy using several parallel heads, each head works on a lower‑dimensional projection of the queries, keys and values and can focus on a different sub‑space or set of positions. The heads’ outputs are then concatenated and projected back to the original dimension, allowing the model to **jointly attend to information from multiple representation subspaces at different positions**.  \n\nThus multi‑head attention preserves resolution, enables the model to learn diverse patterns, and does so with roughly the same computational cost as a single full‑dimensional attention head.",
+    "reference_answer": "Multi-head attention lets the model jointly attend to information from different representation subspaces at different positions.",
+    "answer": "The Transformer uses **multi‑head attention** rather than a single attention operation because a single head would have to **average** all of the attention‑weighted information into one representation. This averaging reduces the effective resolution of the model and prevents it from capturing different kinds of relationships simultaneously.\n\nBy splitting the attention into several heads, each head works in its own lower‑dimensional subspace (with \\(d_k = d_v = d_{\\text{model}}/h\\)). The heads can therefore **attend to different representation subspaces and to different positions** at the same time. The results of the heads are concatenated and projected back to the full model dimension, giving the model richer, more diverse information without increasing the overall computational cost (the total cost remains comparable to a single‑head full‑dimensional attention).\n\nSo, multi‑head attention is used to **avoid the loss of resolution caused by averaging**, and to let the model **jointly capture multiple types of dependencies** across the sequence.",
     "retrieved_chunks": [
       "put or output positions grows\nin the distance between positions, linearly for ConvS2S and logarithmically for ByteNet. This makes\nit more difficult to learn dependencies between distant positions [12]",
       "i\n∈Rdmodel×dk, W K\ni\n∈Rdmodel×dk, W V\ni\n∈Rdmodel×dv\nand W O ∈Rhdv×dmodel.\nIn this work we employ h = 8 parallel attention layers, or heads. For each of these we use\ndk = dv = dmodel/h = 64. Due to the",
@@ -45,7 +49,8 @@
   },
   {
     "question": "What is the scaled dot-product attention formula, and what is the purpose of scaling by the square root of the key dimension?",
-    "answer": "**Scaled dot‑product attention formula**\n\n\\[\n\\text{Attention}(Q, K, V)=\\operatorname{softmax}\\!\\left(\\frac{QK^{\\top}}{\\sqrt{d_k}}\\right)V\n\\]\n\nwhere  \n\n* \\(Q\\) – matrix of queries,  \n* \\(K\\) – matrix of keys,  \n* \\(V\\) – matrix of values,  \n* \\(d_k\\) – dimensionality of the keys (and queries).\n\n**Purpose of the scaling factor \\(\\frac{1}{\\sqrt{d_k}}\\)**  \n\nWhen the key dimension \\(d_k\\) is large, the dot products \\(QK^{\\top}\\) tend to have large magnitudes. Very large values push the subsequent softmax into regions where its gradients become extremely small, making learning difficult. Dividing the dot products by \\(\\sqrt{d_k}\\) normalizes their scale, keeping the softmax input in a range where gradients are well‑behaved. This stabilizes training and improves performance.",
+    "reference_answer": "Attention(Q,K,V) = softmax(QKᵀ / √d_k)V. The scaling prevents dot products from becoming excessively large, which can push softmax into regions with very small gradients.",
+    "answer": "**Scaled dot‑product attention formula**\n\n\\[\n\\text{Attention}(Q, K, V)=\\operatorname{softmax}\\!\\left(\\frac{QK^{\\top}}{\\sqrt{d_k}}\\right)V\n\\]\n\nwhere  \n\n- \\(Q\\) = matrix of queries,  \n- \\(K\\) = matrix of keys,  \n- \\(V\\) = matrix of values,  \n- \\(d_k\\) = dimensionality of the keys (and queries).\n\n**Purpose of the scaling factor \\(\\frac{1}{\\sqrt{d_k}}\\)**  \n\nWhen the key dimension \\(d_k\\) is large, the dot products \\(QK^{\\top}\\) tend to have large magnitudes. Very large values push the subsequent softmax into regions where its gradients become extremely small, making learning difficult. Dividing the dot products by \\(\\sqrt{d_k}\\) normalizes their scale, keeping the softmax input in a range where gradients are well‑behaved. This stabilizes training and improves performance, especially for large \\(d_k\\).",
     "retrieved_chunks": [
       "Scaled Dot-Product Attention\nMulti-Head Attention\nFigure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several\nattention layers running in parallel.\nof the values, w",
       "t can be implemented using highly optimized\nmatrix multiplication code.\nWhile for small values of dk the two mechanisms perform similarly, additive attention outperforms\ndot product attention without ",
@@ -56,7 +61,8 @@
   },
   {
     "question": "How does the decoder prevent a position from attending to future output positions during training?",
-    "answer": "The decoder uses a **mask** on its self‑attention.  \nDuring training the scaled‑dot‑product attention in the decoder’s self‑attention sub‑layer is given a triangular (causal) mask that blanks out any key/value positions that lie **to the right** of the current query position. In other words, for each position *i* the attention scores for all positions *j > i* are set to ‑∞ (or zeroed out) before the softmax, so the model can only attend to the current and earlier output tokens. This masking preserves the auto‑regressive property by preventing a position from looking at future output positions.",
+    "reference_answer": "The decoder uses masking in its self-attention mechanism so that each position can attend only to earlier positions and itself.",
+    "answer": "The decoder’s self‑attention is masked.  \nDuring training the scaled‑dot‑product attention that the decoder uses is given a **causal (triangular) mask** that sets the attention scores for any “future” token (i.e., any position > the current position) to a very large negative value. After the soft‑max this makes the corresponding attention weights zero, so each decoder position can only attend to itself and to earlier positions. This masking preserves the auto‑regressive property by preventing any left‑ward (future‑to‑past) information flow.",
     "retrieved_chunks": [
       "om the same place, in this case, the output of the previous layer in the\nencoder. Each position in the encoder can attend to all positions in the previous layer of the\nencoder.\n• Similarly, self-atten",
       "Decoder:\nThe decoder is also composed of a stack of N = 6 identical layers. In addition to the two\nsub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head\nat",
@@ -67,7 +73,8 @@
   },
   {
     "question": "Why are positional encodings added to token embeddings in the Transformer?",
-    "answer": "Positional encodings are added because the Transformer has no recurrence or convolution to convey sequence order on its own. To let the model know the relative or absolute positions of the tokens, a vector that encodes position is summed with each token’s embedding (they share the same dimensionality), thereby injecting the necessary order information into the encoder and decoder.",
+    "reference_answer": "Because the model has no recurrence or convolution to encode token order, positional encodings provide information about the positions of tokens in the sequence.",
+    "answer": "Positional encodings are added because the Transformer has **no recurrence or convolution** to capture the order of tokens on its own.  \nWithout an explicit notion of position, the self‑attention mechanism would treat a sequence as an unordered set of symbols. By injecting a positional encoding (which has the same dimension \\(d_{\\text{model}}\\) as the token embeddings) into the input embeddings at the bottom of both the encoder and decoder, the model receives information about each token’s relative or absolute position, enabling it to make use of sequence order.",
     "retrieved_chunks": [
       "odel quality. This\nsuggests that determining compatibility is not easy and that a more sophisticated compatibility\nfunction than dot product may be beneficial. We further observe in rows (C) and (D) t",
       "gk(n))\nSelf-Attention (restricted)\nO(r · n · d)\nO(1)\nO(n/r)\n3.5\nPositional Encoding\nSince our model contains no recurrence and no convolution, in order for the model to make use of the\norder of the se",
@@ -78,7 +85,8 @@
   },
   {
     "question": "Which positional encoding functions are used in the paper?",
-    "answer": "The provided excerpts mention that positional encodings are added to the input embeddings, but they do not specify the exact functional form of those encodings (e.g., sinusoidal functions, learned embeddings, etc.). Therefore, based on the given context, there isn’t enough information to state which positional‑encoding functions are used in the paper.",
+    "reference_answer": "The paper uses sine and cosine functions of different frequencies to construct positional encodings.",
+    "answer": "The provided excerpts do not specify the exact form of the positional‑encoding functions (e.g., sinusoidal, learned embeddings, etc.). Therefore, based on the given context, there isn’t enough information to answer which positional‑encoding functions are used in the paper.",
     "retrieved_chunks": [
       "gk(n))\nSelf-Attention (restricted)\nO(r · n · d)\nO(1)\nO(n/r)\n3.5\nPositional Encoding\nSince our model contains no recurrence and no convolution, in order for the model to make use of the\norder of the se",
       "ing to subsequent positions. This\nmasking, combined with fact that the output embeddings are offset by one position, ensures that the\npredictions for position i can depend only on the known outputs at",
@@ -89,7 +97,8 @@
   },
   {
     "question": "What regularization method is applied during training, and where is it used?",
-    "answer": "The provided excerpts only state that three types of regularization are employed during training, but they do not specify what those regularization methods are or where exactly they are applied. Therefore, the information needed to answer the question is not present in the given context.",
+    "reference_answer": "The paper uses dropout in the sub-layer outputs before residual addition and normalization, and on the sums of embeddings and positional encodings. It also uses label smoothing during training.",
+    "answer": "The provided excerpts only state that “three types of regularization” are employed during training, but they do not specify what those regularization methods are or where exactly they are applied. Therefore, the information needed to answer the question is not present in the given context.",
     "retrieved_chunks": [
       " = 4000.\n5.4\nRegularization\nWe employ three types of regularization during training:\n7\n",
       "5 days).\n5.3\nOptimizer\nWe used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10−9. We varied the learning\nrate over the course of training, according to the formula:\nlrate = d−0.5\nmodel · m",
@@ -100,7 +109,8 @@
   },
   {
     "question": "What BLEU scores did the Transformer (big) model achieve on the WMT 2014 English-to-German and English-to-French translation tasks?",
-    "answer": "The big Transformer model achieved:\n\n* **English → German (WMT 2014):** a BLEU score of **28.4**.  \n* **English → French (WMT 2014):** a BLEU score of **41.0**.  \n\nThese figures are reported in the paper’s results discussion for the “big” Transformer configuration.",
+    "reference_answer": "The Transformer (big) model achieved 28.4 BLEU on English-to-German and 41.8 BLEU on English-to-French.",
+    "answer": "The Transformer **big** model achieved:\n\n- **English‑to‑German (WMT 2014)**: **BLEU = 28.4**  \n- **English‑to‑French (WMT 2014)**: **BLEU = 41.0**",
     "retrieved_chunks": [
       "g ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4. The configuration of this model is\nlisted in the bottom line of Table 3. Training took 3.5 days on 8 P100 GP",
       "coder and decoder stacks. For the base model, we use a rate of\nPdrop = 0.1.\nLabel Smoothing\nDuring training, we employed label smoothing of value ϵls = 0.1 [36]. This\nhurts perplexity, as the model le",
@@ -111,7 +121,8 @@
   },
   {
     "question": "What is the central idea of retrieval-augmented generation (RAG) in the paper?",
-    "answer": "The central idea of retrieval‑augmented generation (RAG) is to combine a standard parametric language model (e.g., BART) with a non‑parametric memory of external documents.  A learned retriever first fetches a small set of relevant passages from a large text index, and the generator then conditions its output on those retrieved passages.  By jointly training the retriever and generator, RAG can produce responses that are more factual, specific, and diverse than a purely parametric model, while still retaining the flexibility of end‑to‑end generation.",
+    "reference_answer": "RAG combines a parametric memory held by a pre-trained generator with a non-parametric memory accessed through a dense vector index of documents.",
+    "answer": "The central idea of Retrieval‑Augmented Generation (RAG) is to combine a neural text‑generation model with an external, non‑parametric memory that is accessed via a learned retriever. At inference time the retriever fetches a set of relevant documents from a large corpus; the generator then conditions its output on both its internal parameters and the retrieved passages. This integration lets the model draw on up‑to‑date factual information, produce more specific and factual responses, and even swap out the retrieval index without retraining the generator. In short, RAG augments a standard generator with a retrieval component so that generation is grounded in retrieved knowledge.",
     "retrieved_chunks": [
       "art generation model. Evaluators also ﬁnd RAG generations to be more\nspeciﬁc by a large margin. Table 3 shows typical generations from each model.\nJeopardy questions often contain two separate pieces ",
       "erator would learn to ignore the documents,\nand the RAG model would perform equivalently to BART. The collapse could be due to a less-explicit\nrequirement for factual knowledge in some tasks, or the l",
@@ -122,7 +133,8 @@
   },
   {
     "question": "Which two components are combined in the RAG architecture?",
-    "answer": "The RAG architecture combines **a retrieval component (the DPR retriever) with a generation component (a seq‑to‑seq generator such as BART)**.",
+    "reference_answer": "RAG combines a pre-trained sequence-to-sequence generator (the parametric memory) with a pre-trained neural retriever and a dense document index (the non-parametric memory).",
+    "answer": "The RAG architecture combines **a retrieval component (the DPR‑based retriever) with a generation component (the seq‑to‑seq generator such as BART/T5)**.",
     "retrieved_chunks": [
       "paper, as well as HuggingFace for their help in open-sourcing code to run RAG models. The authors\nwould also like to thank Kyunghyun Cho and Sewon Min for productive discussions and advice. EP\nthanks ",
       " at https://github.com/huggingface/transformers/\nblob/master/examples/rag/README.md and an interactive demo of a RAG model can be found\nat https://huggingface.co/rag/\n2https://github.com/pytorch/fairs",
@@ -133,7 +145,8 @@
   },
   {
     "question": "What retriever and generator models are used in the original RAG experiments?",
-    "answer": "The provided excerpts do not specify which retriever and which generator models were used in the original RAG experiments. The text mentions “retrieval” and refers to “RAG‑Token,” “RAG‑Sequence,” and “BART,” but it does not explicitly state the concrete models (e.g., DPR for retrieval or BART for generation) employed in the original experiments. Therefore, the necessary information is not present in the given context.",
+    "reference_answer": "The paper uses DPR as the retriever and BART-large as the generator.",
+    "answer": "The provided excerpts do not specify which retriever model (e.g., DPR, BM25, etc.) and which generator model (e.g., BART, T5, etc.) were used in the original RAG experiments. Therefore, the information needed to answer the question is not present in the given context.",
     "retrieved_chunks": [
       "paper, as well as HuggingFace for their help in open-sourcing code to run RAG models. The authors\nwould also like to thank Kyunghyun Cho and Sewon Min for productive discussions and advice. EP\nthanks ",
       " at https://github.com/huggingface/transformers/\nblob/master/examples/rag/README.md and an interactive demo of a RAG model can be found\nat https://huggingface.co/rag/\n2https://github.com/pytorch/fairs",
@@ -144,6 +157,7 @@
   },
   {
     "question": "How many documents are contained in the Wikipedia index used in the experiments, and what is the source snapshot?",
+    "reference_answer": "The index contains 21 million documents, corresponding to the December 2018 Wikipedia dump.",
     "answer": "The experiments use a Wikipedia index that contains **about 21 million documents** (each article split into 100‑word chunks).  \nThe index is built from the **December 2018 Wikipedia dump**.",
     "retrieved_chunks": [
       "decoding procedure as “Fast Decoding.”\n3\nExperiments\nWe experiment with RAG in a wide range of knowledge-intensive tasks. For all experiments, we use\na single Wikipedia dump for our non-parametric kno",
@@ -155,7 +169,8 @@
   },
   {
     "question": "What is the difference between RAG-Sequence and RAG-Token?",
-    "answer": "**RAG‑Sequence**  \n- Retrieves a set of documents for the input query and treats each retrieved document as a **single latent variable** for the whole output.  \n- The same document (or the same mixture of the top‑K retrieved documents) is used to generate **all tokens** of the target sequence.  \n- The probability of the sequence is obtained by marginalising over the top‑K documents once.\n\n**RAG‑Token**  \n- Also retrieves a set of documents, but it allows the model to **pick a different document for each target token**.  \n- For every token the generator can draw its own latent document and marginalise over the top‑K documents **independently** for each token.  \n- This gives the generator the flexibility to condition different parts of the output on different pieces of evidence.\n\n**In short:** RAG‑Sequence uses one (or a mixture of) retrieved document(s) for the entire generated sequence, whereas RAG‑Token can select a separate retrieved document for each token, enabling token‑level conditioning on different documents.",
+    "reference_answer": "RAG-Sequence uses one retrieved document to explain the complete generated sequence, marginalizing over retrieved documents at the sequence level. RAG-Token can use a different latent retrieved document for each output token, marginalizing at the token level.",
+    "answer": "**RAG‑Sequence**  \n- Retrieves a set of documents for the input x and treats **one** of those documents as a single latent variable for the whole output.  \n- The same retrieved document is used to generate every token of the target sequence, and the model marginalises over the top‑K retrieved documents to obtain \\(p(y|x)\\).\n\n**RAG‑Token**  \n- Also retrieves a set of documents for the input, but it allows **a different latent document to be selected for each target token**.  \n- For each token \\(y_i\\) the model can draw its own document \\(z_i\\) and marginalises over the top‑K documents at the token level, giving the generator the flexibility to pick the most relevant source for each word.\n\nThus, the key difference is that RAG‑Sequence uses a single retrieved document for the entire generated sequence, whereas RAG‑Token can pick a (potentially different) retrieved document for each individual token.",
     "retrieved_chunks": [
       "an be used for sequence classiﬁcation tasks by considering the target class\nas a target sequence of length one, in which case RAG-Sequence and RAG-Token are equivalent.\n2.2\nRetriever: DPR\nThe retrieva",
       "etter than RAG-Sequence on Jeopardy question generation,\nwith both models outperforming BART on Q-BLEU-1. 4 shows human evaluation results, over 452\npairs of generations from BART and RAG-Token. Evalu",
@@ -166,7 +181,8 @@
   },
   {
     "question": "How does the RAG model calculate the probability of an output sequence in the RAG-Sequence formulation?",
-    "answer": "The RAG‑Sequence model treats the retrieved documents as a latent variable and **marginalises over the top‑K retrieved passages**.  \n\n1. **Retrieve** the top‑K documents \\(z\\) for the input \\(x\\) using the retriever, obtaining a retriever score \\(p_{\\eta}(z|x)\\) for each document.  \n\n2. **Generate** the probability of the whole output sequence \\(y = (y_1,\\dots ,y_{|y|})\\) **conditioned on each retrieved document** with the seq2seq generator:\n   \\[\n   p_{\\theta}(y|x,z)=\\prod_{i=1}^{|y|} p_{\\theta}(y_i \\mid x, z, y_{1:i-1}).\n   \\]\n\n3. **Marginalise** over the retrieved documents by summing the product of the retriever and generator probabilities:\n   \\[\n   p_{\\text{RAG‑Sequence}}(y|x) \\;\\approx\\;\n   \\sum_{z \\in \\text{top‑}k(p(\\cdot|x))} \n   p_{\\eta}(z|x)\\; p_{\\theta}(y|x,z)\n   \\;=\\;\n   \\sum_{z \\in \\text{top‑}k(p(\\cdot|x))} \n   p_{\\eta}(z|x)\\;\n   \\prod_{i=1}^{|y|} p_{\\theta}(y_i \\mid x, z, y_{1:i-1}).\n   \\]\n\nThus, the probability of an output sequence in the RAG‑Sequence formulation is obtained by **summing (marginalising) the generator’s per‑token likelihoods across all top‑K retrieved documents, weighted by each document’s retriever probability**.",
+    "reference_answer": "It retrieves the top K documents, computes the generator probability of the output conditioned on each document, weights each by its retrieval probability, and sums over the retrieved documents.",
+    "answer": "In the **RAG‑Sequence** variant the model does **not** treat the output probability as a simple product of per‑token scores.  \nInstead it first retrieves a set of the *top‑K* candidate documents for the input \\(x\\). For each retrieved document \\(z\\) the generator computes the **full‑sequence** likelihood \\(p_{\\theta}(y \\mid x, z)\\).  \nThe overall probability of the answer sequence \\(y\\) is then obtained by **marginalising over the retrieved documents**, i.e. by weighting each document‑conditional sequence probability with the retriever’s score for that document \\(p_{\\eta}(z \\mid x)\\) and summing:\n\n\\[\n\\boxed{\np_{\\text{RAG‑Sequence}}(y \\mid x) \\;\\approx\\;\n\\sum_{z \\in \\text{top‑}k(p(\\cdot \\mid x))}\np_{\\eta}(z \\mid x)\\; p_{\\theta}(y \\mid x, z)\n}\n\\]\n\nBecause the generator is an autoregressive seq2seq model, the per‑document sequence probability can be expanded as a product of token‑wise conditionals:\n\n\\[\np_{\\theta}(y \\mid x, z) = \\prod_{i=1}^{N}\np_{\\theta}\\bigl(y_i \\mid x, z, y_{1:i-1}\\bigr).\n\\]\n\nThus, the RAG‑Sequence formulation computes the output‑sequence probability by **summing (marginalising) the product of the retriever score and the generator’s full‑sequence likelihood across the top‑K retrieved documents**.",
     "retrieved_chunks": [
       "\n2.5\nDecoding\nAt test time, RAG-Sequence and RAG-Token require different ways to approximate arg maxy p(y|x).\nRAG-Token\nThe RAG-Token model can be seen as a standard, autoregressive seq2seq genera-\nto",
       "t the seq2seq probability p(y|x) via a top-K approximation. Concretely, the\ntop K documents are retrieved using the retriever, and the generator produces the output sequence\nprobability for each docum",
@@ -177,7 +193,8 @@
   },
   {
     "question": "Which knowledge-intensive NLP tasks are evaluated in the original RAG paper?",
-    "answer": "",
+    "reference_answer": "The paper evaluates open-domain question answering, abstractive question answering, and knowledge-intensive generation tasks including Jeopardy question generation and fact verification.",
+    "answer": "The original RAG paper evaluates the model on several knowledge‑intensive NLP tasks, specifically:\n\n* **Open‑domain question answering** – the paper reports state‑of‑the‑art results on three open‑domain QA benchmarks (e.g., Natural Questions, TriviaQA, etc.).\n* **Abstractive question answering** – evaluated using the **MS‑MARCO NLG** task, where the model must generate a free‑form answer from retrieved passages.\n* **Fact verification** – evaluated on the **FEVER** dataset (3‑way classification).  \n\nThese are the knowledge‑intensive tasks explicitly mentioned in the provided excerpts as being evaluated in the RAG paper.",
     "retrieved_chunks": [
       "Wiki test set.\n3.2\nAbstractive Question Answering\nRAG models can go beyond simple extractive QA and answer questions with free-form, abstractive\ntext generation. To test RAG’s natural language generat",
       "er. We com-\npare two RAG formulations, one which conditions on the same retrieved passages\nacross the whole generated sequence, and another which can use different passages\nper token. We ﬁne-tune and ",
@@ -188,7 +205,8 @@
   },
   {
     "question": "Which datasets are used for the paper's open-domain question-answering evaluation?",
-    "answer": "The paper evaluates open‑domain question answering on four datasets:\n\n- **Natural Questions (NQ)**\n- **TriviaQA (TQA)**\n- **WebQuestions (WQ)**\n- **CuratedTrec (CT)**\n\n(For TriviaQA, the authors also report results on the TQA Wiki test set.)",
+    "reference_answer": "The paper evaluates open-domain question answering on Natural Questions, TriviaQA, WebQuestions, and CuratedTrec.",
+    "answer": "The paper evaluates open‑domain question answering on four datasets:\n\n- **Natural Questions (NQ)**\n- **TriviaQA (TQA)**\n- **WebQuestions (WQ)**\n- **CuratedTrec (CT)**",
     "retrieved_chunks": [
       "D\nFurther Details on Open-Domain QA\nFor open-domain QA, multiple answer annotations are often available for a given question. These\nanswer annotations are exploited by extractive models during trainin",
       "ent, and build a single MIPS index using FAISS [23] with a Hierarchical\nNavigable Small World approximation for fast retrieval [37]. During training, we retrieve the top\nk documents for each query. We",
@@ -199,7 +217,8 @@
   },
   {
     "question": "What is one key advantage of RAG over a purely parametric seq2seq model reported by the authors?",
-    "answer": "One key advantage the authors highlight is that RAG models produce **more factual language** than a purely parametric (seq2seq‑only) baseline.",
+    "reference_answer": "RAG produces more specific, diverse, and factual language than a strong parametric-only seq2seq baseline on knowledge-intensive generation tasks.",
+    "answer": "One key advantage the authors highlight is that RAG models produce **more factual language** than a purely parametric seq2seq baseline.",
     "retrieved_chunks": [
       "paper, as well as HuggingFace for their help in open-sourcing code to run RAG models. The authors\nwould also like to thank Kyunghyun Cho and Sewon Min for productive discussions and advice. EP\nthanks ",
       "t the seq2seq probability p(y|x) via a top-K approximation. Concretely, the\ntop K documents are retrieved using the retriever, and the generator produces the output sequence\nprobability for each docum",
@@ -210,7 +229,8 @@
   },
   {
     "question": "Can the original RAG model update its non-parametric knowledge without retraining the generator?",
-    "answer": "Yes. The original RAG model can refresh its non‑parametric memory (the retrieval index) by “hot‑swapping” it, which updates the knowledge source without any need to retrain the generator.",
+    "reference_answer": "Yes. The non-parametric memory is a replaceable document index, so it can be updated to provide new knowledge without retraining the generator's parameters.",
+    "answer": "Yes. The original RAG model can refresh its non‑parametric memory (the retrieval index) by “hot‑swapping” the index, which updates the knowledge source without any need to retrain the generator.",
     "retrieved_chunks": [
       "d hybrid generation models with access to parametric and non-parametric\nmemory. We showed that our RAG models obtain state of the art results on open-domain QA. We\nfound that people prefer RAG’s gener",
       "resent without additional training.\nOur results highlight the beneﬁts of combining parametric and non-parametric memory with genera-\ntion for knowledge-intensive tasks—tasks that humans could not reas",

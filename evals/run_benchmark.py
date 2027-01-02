@@ -37,13 +37,14 @@ def main():
     #Basic RAG
     print("\nRunning Basic RAG...")
     basic_results = []
-    basic_pipeline = BasicRAGPipeline(collection, embedding_function, client)
+    basic_pipeline = BasicRAGPipeline()
 
     for item in test_set:
         result = basic_pipeline.query(item["question"])
 
         basic_results.append({
             "question": item["question"],
+            "reference_answer": item["reference_answer"],
             "answer": result["answer"],
             "retrieved_chunks": [
                 c["text"][:200]
@@ -63,12 +64,7 @@ def main():
     # Hybrid RAG
     print("\nRunning Hybrid RAG...")
 
-    hybrid_pipeline = HybridRAGPipeline(
-        chunks,
-        collection,
-        embedding_function,
-        client
-    )
+    hybrid_pipeline = HybridRAGPipeline()
 
     hybrid_results = []
 
@@ -77,6 +73,7 @@ def main():
 
         hybrid_results.append({
             "question": item["question"],
+            "reference_answer": item["reference_answer"],
             "answer": result["answer"],
             "retrieved_chunks": [
                 c["text"][:200]
