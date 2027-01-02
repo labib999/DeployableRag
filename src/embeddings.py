@@ -40,6 +40,8 @@ def generate_embeddings(texts):
 
 # Store chunks in ChromaDB
 def store_chunks(chunks):
+    if not chunks:
+        raise ValueError("No chunks were produced. atleast add one pdf to data/")
     texts = [chunk["text"] for chunk in chunks]
     metadatas = [chunk["metadata"] for chunk in chunks]
     ids = [f"chunk_{i}" for i in range(len(chunks))]

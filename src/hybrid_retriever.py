@@ -1,9 +1,18 @@
 from langchain_classic.retrievers import EnsembleRetriever
 from langchain_community.retrievers import BM25Retriever as LangChainBM25
 from langchain_core.documents import Document
+from src.embeddings import collection, embedding_function
+from src.ingest import ingest_pdf
+from functools import lru_cache
+
+@lru_cache(maxsize=1)
+def get_chunks():
+    return ingest_pdf("data/")
 
 class HybridRetriever:
-    def __init__(self, chunks, chroma_collection, embedding_function):
+    def __init__(self, chunks=None):
+        if chunks is None:
+            chunks = get_chunks()
         #converting chunks to langchain document formate for bm25
         documents = [
             Document(page_content=c["text"], metadata=c["metadata"])
@@ -15,7 +24,7 @@ class HybridRetriever:
 
         from langchain_community.vectorstores import Chroma
         vectorstore = Chroma(
-            collection_name = chroma_collection.name,
+            collection_name = collection.name,
             persist_directory="chroma_db",
             embedding_function = embedding_function
         )

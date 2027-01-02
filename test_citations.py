@@ -1,37 +1,25 @@
-from src.ingest import ingest_pdf
-from src.embeddings import collection, embedding_function
-from src.pipeline import RerankedRAGPipeline
+import json
+from src.citations import compute_citation_accuracy
+from src.pipeline import CitedRAGPipeline
 
-# 1. Load documents
-chunks = ingest_pdf("data/")
+# Create the cited benchmark file required by the RAGAS step.
+with open("evals/test_set.json", "r", encoding="utf-8") as file:
+    test_set = json.load(file)
 
-# 2. Initialize pipeline
-pipeline = RerankedRAGPipeline(
-    chunks,
-    collection,
-    embedding_function,
-    candidate_count=20,
-    top_n=5
-)
+pipeline = CitedRAGPipeline()
+results = []
+for item in test_set:
+    result = pipeline.query(item["question"])
+    results.append({
+        "question": item["question"],
+        "reference_answer": item["reference_answer"],
+        "answer": result.answer,
+        "retrieved_contexts": result.retrieved_contexts,
+        "citation_accuracy": compute_citation_accuracy(result.citations),
+    })
+    print(f"Processed: {item['question'][:50]}...")
 
-# 3. Ask a question
-question = "What is retrieval augmented generation?"
+with open("evals/results_cited.json", "w", encoding="utf-8") as file:
+    json.dump(results, file, indent=2)
 
-result = pipeline.query(question)
-
-# 4. Print generated answer
-print("\n========== ANSWER ==========")
-print(result["answer"])
-
-# 5. Print citation verification
-print("\n========== CITATIONS ==========")
-
-for citation in result["citations"]:
-    print(f"Source: {citation.source_doc}")
-    print(f"Page: {citation.page_number}")
-    print(f"Verified: {citation.verified}")
-    print("-" * 40)
-
-# 6. Print accuracy
-print("\n========== ACCURACY ==========")
-print(f"{result['citation_accuracy']:.2%}")
+print(f"Completed {len(results)} questions. Results saved to evals/results_cited.json")

@@ -4,13 +4,14 @@ from groq import Groq
 from src.retriever import BasicRetriever
 from src.reranker import CrossEncoderReranker
 from src.citations import (
-    extract_citations,
-    verify_citations_batch,
-    Citation,
-    compute_citation_accuracy
+    Citation, CitationResponse, extract_citations,
+    verify_citation, compute_citation_accuracy
 )
+from src.ingest import ingest_pdf
 
 load_dotenv()
+
+chunks = ingest_pdf("data/")
 MODEL_ID = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 class BasicRAGPipeline:
@@ -54,9 +55,9 @@ Answer:"""
 from src.hybrid_retriever import HybridRetriever
 
 class HybridRAGPipeline:
-    def __init__(self, chunks, chroma_collection, embedding_function, llm_client):
-        self.retriever = HybridRetriever(chunks, chroma_collection, embedding_function)
-        self.llm_client = llm_client
+    def __init__(self):
+        self.retriever = HybridRetriever(chunks)
+        self.client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
     def query(self, question):
         retreived = self.retriever.retriever(question, k=5)
@@ -73,7 +74,7 @@ Quesiton: {question}
         
 Answer:"""
 
-        response = self.llm_client.chat.completions.create(
+        response = self.client.chat.completions.create(
             model=MODEL_ID,
             messages=[{"role": "user", "content": prompt}],
             temperature = 0.1
@@ -86,12 +87,12 @@ Answer:"""
 
 
 class RerankedRAGPipeline:
-    def __init__(self, chunks, chroma_collection, embedding_function, candidate_count=20, top_n=5):
-        self.retriever = HybridRetriever(chunks, chroma_collection, embedding_function)
+    def __init__(self):
+        self.retriever = HybridRetriever(chunks)
         self.reranker = CrossEncoderReranker()
         self.client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-        self.candidate_count = candidate_count
-        self.top_n = top_n
+        self.candidate_count = 20
+        self.top_n = 5
 
     def retrieve(self, question):
         candidates = self.retriever.retriever(question, k = self.candidate_count)
@@ -124,50 +125,55 @@ Answer:"""
         )
 
         answer = response.choices[0].message.content
-        extracted = extract_citations(answer)
-
-        claims = []
-        passages = []
-
-        for claim, marker in extracted:
-            if marker < 1 or marker > len(chunks):
-                raise ValueError(f"Invalid citation: [{marker}]")
-
-            claims.append(claim)
-            passages.append(chunks[marker-1]["text"])
-
-        for claim, passage in zip(claims, passages):
-            print("\nCLAIM:", claim)
-            print("PASSAGE:", passage[:500])
-            print("-" * 50)
-
-        verdicts = verify_citations_batch(
-            claims, 
-            passages, 
-            self.client
-        )
-
-        citations = []
-
-        for (claim, marker), passage, verified in zip(
-            extracted, passages, verdicts
-        ):
-            chunk = chunks[marker-1]
-
-            citations.append(
-                Citation(
-                    source_doc = chunk["metadata"]["source"],
-                    page_number = chunk["metadata"]["page"],
-                    passage = passage,
-                    verified = verified
-                )
-            )
-
-        citation_accuracy = compute_citation_accuracy(citations)
-
         return {
             "answer": answer,
-            "retrieved_chunks": chunks,
-            "citations": citations,
-            "citation_accuracy" : citation_accuracy
+            "retrieved_chunks": chunks
         }
+
+class CitedRAGPipeline:
+    """Generate inline citeaitons and verify every cited claim"""
+
+    def __init__(self):
+        self.retriever = RerankedRAGPipeline()
+        self.client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+
+    def query(self, question):
+        """return a cited anwer with verification results. """
+        chunks = self.retriever.retrieve(question)
+        source = "\n\n".join(
+            f"Source [{index}]: {chunk['text']}"
+            for index, chunk in enumerate(chunks, start=1)
+        )
+        prompt = f"""Answer using only these sources. Add [N] after every factual claim, where N is the source number
+        
+{source}
+
+Question: {question}
+
+Answer:"""
+        response = self.client.chat.completions.create(
+            model = MODEL_ID,
+            messages = [{"role": "user", "content": prompt}],
+            temperature=0
+        )
+        answer = response.choices[0].message.content
+        citations = []
+
+        for claim, source_index in extract_citations(answer):
+            if 1 <= source_index <= len(chunks):
+                chunk = chunks[source_index - 1]
+                citations.append(
+                    Citation(
+                        source_doc=chunk["metadata"]["source"],
+                        page_number=chunk["metadata"]["page"],
+                        passage=chunk["text"],
+                        verified=verify_citation(
+                            claim, chunk["text"], self.client
+                        )
+                    )
+                )
+        return CitationResponse(
+            answer = answer,
+            citations = citations,
+            retrieved_contexts=[chunk["text"] for chunk in chunks]
+        )

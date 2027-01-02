@@ -18,7 +18,7 @@ class CitationResponse(BaseModel):
     """Return the answer, citations and contexts used."""
     answer: str
     citations: list[Citation]
-    retrieved_context: list[str]
+    retrieved_contexts: list[str]
 
 
 def extract_citations(text: str) -> list[tuple[str, int]]:
@@ -35,69 +35,25 @@ def extract_citations(text: str) -> list[tuple[str, int]]:
     return results
 
 
-def verify_citations_batch(
-    claims: list[str],
-    passages: list[str],
-    client: Groq
-) -> list[bool]:
+def verify_citation(claim: str, passage: str, client: Groq) -> bool:
+    """Ask a deterministic judge whether a passage supports a claim."""
+    prompt = f"""Does the source passage support the claim?
 
-    if len(claims) != len(passages):
-        raise ValueError("Claims and passages must have equal lengths.")
+Claim: {claim}
 
-    if not claims:
-        return []
+Source passage: {passage}
 
-    items = [
-        {
-            "id": i,
-            "claim": claim,
-            "passage": passage
-        }
-        for i, (claim, passage) in enumerate(zip(claims, passages))
-    ]
-
-    prompt = f"""
-    Determine whether each passage supports its corresponding claim.
-
-    Evaluate every item independently.
-
-    Return ONLY a JSON array:
-    [
-        {{"id": 0, "supported": true}},
-        {{"id": 1, "supported": false}}
-    ]
-
-    Items:
-    {json.dumps(items, indent=2)}
-    """
-
+Answer with only yes or no."""
     response = client.chat.completions.create(
         model=MODEL_ID,
-        messages=[
-            {"role": "user", "content": prompt}
-        ],
-        temperature=0
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0,
     )
-
-    results = json.loads(response.choices[0].message.content)
-
-    verdicts = {
-        item["id"]: item["supported"]
-        for item in results
-    }
-
-    if set(verdicts) != set(range(len(claims))):
-        raise ValueError("Missing or invalid verification results.")
-
-    if not all(type(v) is bool for v in verdicts.values()):
-        raise ValueError("Invalid verdict type.")
-
-    return [verdicts[i] for i in range(len(claims))]
+    return response.choices[0].message.content.strip().lower().startswith("yes")
 
 
 def compute_citation_accuracy(citations: list[Citation]) -> float:
-    """Return the fraction of citaitons verified as grounded"""
-
+    """Return the fraction of citations verified as grounded."""
     if not citations:
         return 0.0
     return sum(citation.verified for citation in citations) / len(citations)
